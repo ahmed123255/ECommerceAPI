@@ -1,0 +1,85 @@
+﻿using ECommerceAPI.DTOs;
+using ECommerceAPI.Interfaces;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+
+namespace ECommerceAPI.Controllers
+{
+    [ApiController]
+    [Route("api/[controller]")]
+    public class ProductController : ControllerBase
+    {
+        private readonly IProductService service;
+
+        public ProductController(IProductService service)
+        {
+            this.service = service;
+        }
+
+        [HttpGet]
+        [Authorize]
+        public async Task<IActionResult> GetAll()
+        {
+            var products = await service.GetAllProducts();
+            if (!products.Any())
+                return NotFound("مفيش منتجات");
+            return Ok(products);
+        }
+
+        [HttpGet("expensive")]
+        [Authorize]
+        public async Task<IActionResult> GetExpensive()
+            => Ok(await service.GetExpensiveProducts());
+
+        [HttpGet("category/{category}")]
+        [Authorize]
+        public async Task<IActionResult> GetByCategory(string category)
+            => Ok(await service.GetByCategory(category));
+
+        [HttpGet("sorted")]
+        [Authorize]
+        public async Task<IActionResult> GetSorted()
+            => Ok(await service.GetSorted());
+
+        [HttpGet("search")]
+        [Authorize]
+        public async Task<IActionResult> Search(string name)
+        {
+            if (string.IsNullOrWhiteSpace(name))
+                return BadRequest("اكتب اسم المنتج");
+
+            var result = await service.Search(name);
+            if (!result.Any())
+                return NotFound("مفيش منتج بالاسم ده");
+
+            return Ok(result);
+        }
+
+        [HttpGet("cheap")]
+        [Authorize]
+        public async Task<IActionResult> GetCheap()
+            => Ok(await service.GetCheapestProducts());
+
+        [HttpPost]
+        [Authorize]
+        public async Task<IActionResult> AddProduct([FromBody] CreateProductDto dto)
+        {
+            if (dto == null)
+                return BadRequest("بيانات المنتج غلط");
+
+            await service.AddProduct(dto);
+            return Ok(dto);
+        }
+
+        [HttpDelete("{id}")]
+        [Authorize]
+        public async Task<IActionResult> Delete(int id)
+        {
+            if (id <= 0)
+                return BadRequest("ID غلط");
+
+            await service.DeleteProduct(id);
+            return Ok("تم الحذف");
+        }
+    }
+}
