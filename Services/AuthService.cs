@@ -27,7 +27,7 @@ namespace ECommerceAPI.Services
 
         public bool Register(RegisterDto dto)
         {
-            // لو الإيميل موجود من قبل
+            // لو الإيميل موجود  قبل كدا
             if (_context.Users.Any(u => u.Email == dto.Email))
                 return false;
 
@@ -48,10 +48,16 @@ namespace ECommerceAPI.Services
         public string? Login(LoginDto dto)
         {
             var user = _context.Users.FirstOrDefault(u => u.Email == dto.Email);
-            if (user == null) return null;
+            if (user == null)
+            {
+                return null;
+            }
 
             var result = _hasher.VerifyHashedPassword(user, user.PasswordHash, dto.Password);
-            if (result == PasswordVerificationResult.Failed) return null;
+            if (result == PasswordVerificationResult.Failed)
+            {
+                return null;
+            }
 
             return GenerateToken(user);
         }

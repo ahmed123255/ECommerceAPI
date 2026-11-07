@@ -5,12 +5,12 @@ namespace ECommerceAPI.Interfaces
 {
     public interface IOrderRepository
     {
-        double CalculateTotalProducts(int orderId);
-        void CreateOrder();
-        void AddProductToOrder(int orderId, int productId);
-        List<Order> GetOrdersWithProducts();
-
-        List<OrderDto> GetOrdersDto();
+        void AddOrder(Order order);
+        Order? GetOrderWithItems(int orderId);
+        List<Order> GetAllOrdersWithItems();
+        List<Order> GetOrdersWithItemsByUser(int userId);
+        Product? GetProductById(int productId);
+        void SaveChanges();
 
     }
 }

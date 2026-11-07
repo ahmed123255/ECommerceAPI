@@ -1,6 +1,6 @@
 ﻿namespace ECommerceAPI.Interfaces
 {
-    internal interface IPayment
+    public interface IPayment
     {
         bool ProcessPayment(decimal amount);
 

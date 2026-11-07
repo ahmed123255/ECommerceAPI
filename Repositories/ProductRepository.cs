@@ -19,9 +19,20 @@ namespace ECommerceAPI.Repositories
             return await context.Products.ToListAsync();
         }
 
+        public async Task<Product?> GetById(int id)
+        {
+            return await context.Products.FirstOrDefaultAsync(p => p.Id == id);
+        }
+
         public async Task Add(Product product)
         {
             context.Products.Add(product);
+            await context.SaveChangesAsync();
+        }
+
+        public async Task Update(Product product)
+        {
+            context.Products.Update(product);
             await context.SaveChangesAsync();
         }
 

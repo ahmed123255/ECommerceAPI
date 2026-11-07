@@ -16,13 +16,18 @@ namespace ECommerceAPI.Controllers
             this.service = service;
         }
 
+
+        //هنعمل ايندبوينت للقراءه عشان اي حد مش مسجل الدخول يقدر يخش يشوف المنتجات
         [HttpGet]
         [Authorize]
         public async Task<IActionResult> GetAll()
         {
             var products = await service.GetAllProducts();
             if (!products.Any())
+            {
                 return NotFound("مفيش منتجات");
+
+            }
             return Ok(products);
         }
 
@@ -61,7 +66,7 @@ namespace ECommerceAPI.Controllers
             => Ok(await service.GetCheapestProducts());
 
         [HttpPost]
-        [Authorize]
+        [Authorize(Roles ="Admin")]
         public async Task<IActionResult> AddProduct([FromBody] CreateProductDto dto)
         {
             if (dto == null)
@@ -71,15 +76,26 @@ namespace ECommerceAPI.Controllers
             return Ok(dto);
         }
 
+        [HttpPut("{id}")]
+        [Authorize(Roles = "Admin")]
+        public async Task<IActionResult> Update(int id, [FromBody] UpdateProductDto dto)
+        {
+            var success = await service.UpdateProduct(id, dto);
+            if (!success)
+                return NotFound("المنتج مش موجود");
+
+            return Ok("تم التحديث");
+        }
+
         [HttpDelete("{id}")]
-        [Authorize]
+        [Authorize(Roles ="Admin")]
         public async Task<IActionResult> Delete(int id)
         {
             if (id <= 0)
                 return BadRequest("ID غلط");
 
             await service.DeleteProduct(id);
-            return Ok("تم الحذف");
+            return Ok("تم الحذف بنجاح");
         }
     }
 }

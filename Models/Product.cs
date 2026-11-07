@@ -7,8 +7,12 @@
         public double Price { get; set; }
         public string Category { get; set; }
 
-        public int OrderId { get; set; }
-        public Order MyOrder { get; set; }
+        public int Stock { get; set; }
+
+        // رابط صورة المنتج
+        public string? ImageUrl { get; set; }
+        public List<OrderItem> OrderItems { get; set; } = new List<OrderItem>();
+
 
     }
 }

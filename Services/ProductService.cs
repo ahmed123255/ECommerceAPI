@@ -18,8 +18,16 @@ namespace ECommerceAPI.Services
             Id = p.Id,
             Name = p.ProductName,
             Price = p.Price,
-            Category = p.Category
+            Category = p.Category,
+            Stock = p.Stock,
+            ImageUrl = p.ImageUrl
         };
+
+        public async Task<ProductDto?> GetById(int id)
+        {
+            var product = await repo.GetById(id);
+            return product == null ? null : ToDto(product);
+        }
 
         public async Task<List<ProductDto>> GetAllProducts()
             => (await repo.GetAll()).Select(ToDto).ToList();
@@ -55,9 +63,26 @@ namespace ECommerceAPI.Services
             {
                 ProductName = dto.ProductName,
                 Price = dto.Price,
-                Category = dto.Category
+                Category = dto.Category,
+                Stock = dto.Stock,
+                ImageUrl = dto.ImageUrl
             };
             await repo.Add(product);
+        }
+
+        public async Task<bool> UpdateProduct(int id, UpdateProductDto dto)
+        {
+            var product = await repo.GetById(id);
+            if (product == null) return false;
+
+            if (dto.ProductName != null) product.ProductName = dto.ProductName;
+            if (dto.Price.HasValue) product.Price = dto.Price.Value;
+            if (dto.Category != null) product.Category = dto.Category;
+            if (dto.Stock.HasValue) product.Stock = dto.Stock.Value;
+            if (dto.ImageUrl != null) product.ImageUrl = dto.ImageUrl;
+
+            await repo.Update(product);
+            return true;
         }
 
         public async Task DeleteProduct(int id)

@@ -1,8 +1,11 @@
-﻿using ECommerceAPI.Interfaces.IOrderService;
+﻿using ECommerceAPI.DTOs;
+using ECommerceAPI.Interfaces.IOrderService;
 using ECommerceAPI.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Data.SqlClient;
+using System.Security.Claims;
+using static ECommerceAPI.enums.OrderStatusClass;
 
 namespace ECommerceAPI.Controllers
 {
@@ -19,6 +22,9 @@ namespace ECommerceAPI.Controllers
             this.service = service;
         }
 
+        private int GetUserId() =>
+            int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+
         [HttpGet("{orderId}/total")]
         [Authorize]
         public IActionResult CalculateTotalProducts(int orderId)
@@ -29,10 +35,17 @@ namespace ECommerceAPI.Controllers
 
         [HttpPost]
         [Authorize]
-        public IActionResult CreateOrder()
+        public IActionResult CreateOrder([FromBody] CreateOrderDto OrderDTO)
         {
-            service.CreateOrder();
-            return Ok("Order created");
+            try
+            {
+                var order = service.CreateOrder(GetUserId(), OrderDTO);
+                return Ok(order);
+            }
+            catch (InvalidOperationException ex)
+            {
+                return BadRequest(ex.Message);
+            }
         }
 
         [HttpGet]
@@ -45,10 +58,37 @@ namespace ECommerceAPI.Controllers
 
         [HttpPost("{orderId}/add-product")]
         [Authorize]
-        public IActionResult AddProduct(int orderId, [FromQuery] int productId)
+        public IActionResult AddProduct(int orderId, [FromQuery] int productId, [FromQuery] int quantity = 1)
         {
-            service.AddProductToOrder(orderId, productId);
-            return Ok("Product Added");
+            try
+            {
+                service.AddProductToOrder(orderId, productId, quantity);
+                return Ok("Product Added");
+            }
+            catch (InvalidOperationException ex)
+            {
+                return BadRequest(ex.Message);
+            }
+        }
+
+
+        [HttpGet("my_orders")]
+        [Authorize]
+        public IActionResult GetMyProducts()
+        {
+            var orders = service.GetOrdersDtoByUser(GetUserId());
+            return Ok(orders);
+        }
+
+        [HttpPut("{orderId}/status")]
+        [Authorize(Roles = "Admin")]
+        public IActionResult UpdateStatus(int orderId, [FromQuery] OrderStatus status)
+        {
+            var success = service.UpdateOrderStatus(orderId, status);
+            if (!success)
+                return NotFound("الأوردر مش موجود");
+
+            return Ok("تم تحديث الحالة");
         }
     }
 }

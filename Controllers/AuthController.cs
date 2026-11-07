@@ -20,7 +20,10 @@ namespace ECommerceAPI.Controllers
         {
             var success = _authService.Register(dto);
             if (!success)
+            {
                 return BadRequest("الإيميل مستخدم بالفعل");
+            }
+
 
             return Ok("تم التسجيل بنجاح");
         }
@@ -30,13 +33,15 @@ namespace ECommerceAPI.Controllers
         {
             var token = _authService.Login(dto);
             if (token == null)
+            {
                 return Unauthorized("إيميل أو باسورد غلط");
+            }
 
             return Ok(new { Token = token });
 
             /*  يدور على المستخدم في DB
             يقارن الباسورد           
-           لو صح → يطلع  JWT Token */
+           لو صح يطلع  JWT Token */
         }
     }
 }
