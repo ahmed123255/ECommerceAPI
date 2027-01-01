@@ -31,10 +31,17 @@ fails verification. Configuration that differs by environment or is secret stays
 
 | Option | Why not now |
 | --- | --- |
-| Rewrite Git history | It does not make the key secret again, since copies may exist. It changes every commit ID and needs a force push |
+| Only remove the key from Git history | Copies may exist, so it does not make the key secret again. It was done as well, but the new key is the protection |
 | RS256 with a private and public key | Useful when other services verify tokens. Here one API does both |
 | Azure Key Vault or similar | Adds a cloud dependency before there is a deployment. It can be added later as a configuration provider without changing this code |
 | Accept old and new keys during rotation | Avoids logging users out, but the old key is public, so its tokens must stop working at once |
+
+## Git history
+
+On 2027-01-01 the key was replaced with `***REMOVED***` in every commit, and the clean history was
+published in a new repository with the same name. All commit IDs changed. The original repository is
+kept private as a backup. Do not push from a clone made before that date, because it would publish
+the old key again.
 
 ## Flow
 
