@@ -32,6 +32,7 @@ You need the .NET 10 SDK and a local SQL Server. Run these from the repository r
    ```
 
 3. Start the API with `dotnet run`, then open `https://localhost:7062/swagger`.
+   Swagger is only available in the Development environment.
 
 ## Configuration
 

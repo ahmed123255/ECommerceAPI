@@ -4,6 +4,7 @@ using System.Security.Claims;
 using System.Security.Cryptography;
 using System.IdentityModel.Tokens.Jwt;
 using System.Text;
+using ECommerceAPI.Configuration;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.Options;
@@ -20,13 +21,15 @@ public class JwtConfigurationTests
 
     // "Testing" loads neither appsettings.Development.json nor the developer's user secrets.
     private static WebApplicationFactory<Program> App(
-        string? key, string? issuer = null, string connection = "Server=unused") =>
+        string? key, string? issuer = null, string? audience = null,
+        string connection = "Server=unused") =>
         new WebApplicationFactory<Program>().WithWebHostBuilder(b =>
         {
             b.UseEnvironment("Testing");
             b.UseSetting("ConnectionStrings:DefaultConnection", connection);
             if (key != null) b.UseSetting("Jwt:Key", key);
             if (issuer != null) b.UseSetting("Jwt:Issuer", issuer);
+            if (audience != null) b.UseSetting("Jwt:Audience", audience);
         });
 
     private static string Token(string key, string role = "Admin", string algorithm = SecurityAlgorithms.HmacSha256) =>
@@ -65,6 +68,13 @@ public class JwtConfigurationTests
     {
         using var app = App(NewKey(), issuer: " ");
         Assert.Contains("Jwt:Issuer", Assert.Throws<OptionsValidationException>(() => app.CreateClient()).Message);
+    }
+
+    [Fact]
+    public void App_does_not_start_without_an_audience()
+    {
+        using var app = App(NewKey(), audience: " ");
+        Assert.Contains("Jwt:Audience", Assert.Throws<OptionsValidationException>(() => app.CreateClient()).Message);
     }
 
     [Fact]

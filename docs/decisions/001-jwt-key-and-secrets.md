@@ -58,5 +58,9 @@ the old key again.
 
 ## Verify
 
-`dotnet test tests/ECommerceAPI.Tests` covers missing and weak keys, a missing issuer and connection
-string, and tokens signed with the wrong key or algorithm.
+`dotnet test tests/ECommerceAPI.Tests` covers missing and weak keys, a missing issuer, audience and
+connection string, and tokens signed with the wrong key or algorithm.
+
+The published key must not appear in the tests. They prove that a key whose hash is listed is
+rejected, using a random key, and that the listed hash has not changed. To check the real key, someone
+who has the private backup can start the app with it and see it refused.

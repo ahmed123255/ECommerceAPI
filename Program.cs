@@ -41,8 +41,12 @@ builder.Services.AddSwaggerGen();           // ✅ اتنقلت هنا
 var app = builder.Build();
 
 // ── Pipeline ──────────────────────────────────────────
-app.UseSwagger();       // ✅ اتنقلت هنا
-app.UseSwaggerUI();     // ✅ اتنقلت هنا
+// Swagger describes every endpoint, including admin ones, so only expose it in development.
+if (app.Environment.IsDevelopment())
+{
+    app.UseSwagger();       // ✅ اتنقلت هنا
+    app.UseSwaggerUI();     // ✅ اتنقلت هنا
+}
 
 app.UseHttpsRedirection();
 app.UseAuthentication();

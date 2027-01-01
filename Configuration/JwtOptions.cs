@@ -25,8 +25,18 @@ namespace ECommerceAPI.Configuration
 
         // SHA-256 of the key that was published in this repository's Git history.
         // The key is compromised forever, so refuse it if someone copies it back.
-        private const string PublishedKeyHash =
+        public const string PublishedKeyHash =
             "A6BC1E45B2F51E51B1615912A528A5D011BBA259F6301649ECA7ADFD15421C86";
+
+        private readonly string _revokedKeyHash;
+
+        public JwtOptionsValidator() : this(PublishedKeyHash) { }
+
+        // Lets tests prove the check with a throwaway key, so the real one stays out of the repository.
+        internal JwtOptionsValidator(string revokedKeyHash) => _revokedKeyHash = revokedKeyHash;
+
+        public static string HashKey(string key) =>
+            Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(key)));
 
         public ValidateOptionsResult Validate(string? name, JwtOptions options)
         {
@@ -39,10 +49,9 @@ namespace ECommerceAPI.Configuration
             }
             else
             {
-                var keyBytes = Encoding.UTF8.GetBytes(options.Key);
-                if (keyBytes.Length < MinimumKeyBytes)
+                if (Encoding.UTF8.GetByteCount(options.Key) < MinimumKeyBytes)
                     errors.Add($"Jwt:Key is too short. Use at least {MinimumKeyBytes} random bytes.");
-                if (Convert.ToHexString(SHA256.HashData(keyBytes)) == PublishedKeyHash)
+                if (HashKey(options.Key) == _revokedKeyHash)
                     errors.Add("Jwt:Key is the old key that was published in Git. Generate a new one.");
             }
 
