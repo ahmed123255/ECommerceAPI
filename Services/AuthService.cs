@@ -1,11 +1,12 @@
-﻿using ECommerceAPI.Data;
+﻿using ECommerceAPI.Configuration;
+using ECommerceAPI.Data;
 using ECommerceAPI.DTOs;
 using ECommerceAPI.Models;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
-using System.Text;
 
 namespace ECommerceAPI.Services
 {
@@ -16,13 +17,13 @@ namespace ECommerceAPI.Services
         يخزنUser في DB  */
 
         private readonly AppDbContext _context;
-        private readonly IConfiguration _config;
+        private readonly JwtOptions _jwt;
         private readonly PasswordHasher<User> _hasher = new();
 
-        public AuthService(AppDbContext context, IConfiguration config)
+        public AuthService(AppDbContext context, IOptions<JwtOptions> jwt)
         {
             _context = context;
-            _config = config;
+            _jwt = jwt.Value;
         }
 
         public bool Register(RegisterDto dto)
@@ -64,8 +65,7 @@ namespace ECommerceAPI.Services
 
         private string GenerateToken(User user)
         {
-            var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_config["Jwt:Key"]!));
-            var credentials = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
+            var credentials = new SigningCredentials(_jwt.CreateSigningKey(), SecurityAlgorithms.HmacSha256);
 
             var claims = new[]
             {
@@ -76,8 +76,8 @@ namespace ECommerceAPI.Services
             };
 
             var token = new JwtSecurityToken(
-                issuer: _config["Jwt:Issuer"],
-                audience: _config["Jwt:Audience"],
+                issuer: _jwt.Issuer,
+                audience: _jwt.Audience,
                 claims: claims,
                 expires: DateTime.UtcNow.AddHours(24),
                 signingCredentials: credentials
