@@ -24,6 +24,8 @@ fails verification. Configuration that differs by environment or is secret stays
 - `JwtOptions` is validated at startup. The old key is refused through its SHA-256 hash, in case
   someone copies it back from Git.
 - `AuthService` and the JWT middleware read the same validated options, and only HS256 is accepted.
+- Tokens last 1 hour instead of 24. They cannot be revoked, so this limits how long a stolen or outdated
+  token works. Users log in again after an hour until refresh tokens exist.
 - The development connection string moved to `appsettings.Development.json`, so another environment
   cannot silently fall back to a local database.
 

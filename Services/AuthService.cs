@@ -79,7 +79,7 @@ namespace ECommerceAPI.Services
                 issuer: _jwt.Issuer,
                 audience: _jwt.Audience,
                 claims: claims,
-                expires: DateTime.UtcNow.AddHours(24),
+                expires: DateTime.UtcNow.AddHours(1),
                 signingCredentials: credentials
             );
 
