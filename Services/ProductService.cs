@@ -85,7 +85,7 @@ namespace ECommerceAPI.Services
             return true;
         }
 
-        public async Task DeleteProduct(int id)
+        public async Task<bool> DeleteProduct(int id)
             => await repo.Delete(id);
     }
 }

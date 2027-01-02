@@ -1,6 +1,7 @@
 ﻿using ECommerceAPI.Data;
 using ECommerceAPI.Interfaces;
 using ECommerceAPI.Models;
+using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 
 namespace ECommerceAPI.Repositories
@@ -36,7 +37,7 @@ namespace ECommerceAPI.Repositories
             await context.SaveChangesAsync();
         }
 
-        public async Task Delete(int id)
+        public async Task<bool> Delete(int id)
         {
             var product = await context.Products
                 .FirstOrDefaultAsync(p => p.Id == id);
@@ -44,8 +45,19 @@ namespace ECommerceAPI.Repositories
             if (product != null)
             {
                 context.Products.Remove(product);
-                await context.SaveChangesAsync();
+
+                try
+                {
+                    await context.SaveChangesAsync();
+                }
+                // 547: a foreign key blocked the delete.
+                catch (DbUpdateException ex) when (ex.InnerException is SqlException { Number: 547 })
+                {
+                    return false;
+                }
             }
+
+            return true;
         }
     }
 }

@@ -94,7 +94,10 @@ namespace ECommerceAPI.Controllers
             if (id <= 0)
                 return BadRequest("ID غلط");
 
-            await service.DeleteProduct(id);
+            var deleted = await service.DeleteProduct(id);
+            if (!deleted)
+                return Conflict("مينفعش تحذف منتج موجود في أوردرات");
+
             return Ok("تم الحذف بنجاح");
         }
     }

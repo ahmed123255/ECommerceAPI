@@ -14,6 +14,7 @@ namespace ECommerceAPI.Interfaces
         Task<List<ProductDto>> GetCheapestProducts();
         Task AddProduct(CreateProductDto dto);
         Task<bool> UpdateProduct(int id, UpdateProductDto dto);
-        Task DeleteProduct(int id);
+        /// <returns>False when orders still refer to the product, so it was not deleted.</returns>
+        Task<bool> DeleteProduct(int id);
     }
 }
