@@ -24,7 +24,7 @@ namespace ECommerceAPI.Services
             this.orderRepository = orderRepository;
         }
 
-        public double CalculateTotalProducts(int orderId)
+        public decimal CalculateTotalProducts(int orderId)
         {
             var order = orderRepository.GetOrderWithItems(orderId);
             if (order == null) return 0;
@@ -45,7 +45,7 @@ namespace ECommerceAPI.Services
                 CreatedAt = DateTime.UtcNow
             };
 
-            double total = 0;
+            decimal total = 0;
 
             foreach (var item in dto.Items)
             {
@@ -80,7 +80,7 @@ namespace ECommerceAPI.Services
             order.TotalPrice = total;
 
             var payment = PaymentFactory.Create(dto.PaymentMethod ?? "Cash");
-            var paid = payment.ProcessPayment((decimal)total);
+            var paid = payment.ProcessPayment(total);
 
             if (!paid)
             {

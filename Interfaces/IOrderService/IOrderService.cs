@@ -9,7 +9,7 @@ namespace ECommerceAPI.Interfaces.IOrderService
         void AddProductToOrder(int orderId, int productId, int quantity);
         List<OrderDto> GetOrdersDto();
         List<OrderDto> GetOrdersDtoByUser(int userId);
-        double CalculateTotalProducts(int orderId);
+        decimal CalculateTotalProducts(int orderId);
         bool UpdateOrderStatus(int orderId, OrderStatus status);
     }
 }

@@ -12,6 +12,7 @@ namespace ECommerceAPI.Models
 
         public string PasswordHash { get; set; }
 
-        public UserRole Role { get; set; }
+        // Admin is 0, so without this default a user saved without a role would be an admin.
+        public UserRole Role { get; set; } = UserRole.Customer;
     }
 }

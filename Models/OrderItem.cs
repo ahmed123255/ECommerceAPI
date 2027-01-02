@@ -14,6 +14,6 @@
         public int Quantity { get; set; }
 
         // بنسجل السعر وقت الشراء عشان لو سعر المنتج اتغير بعدين، الأوردر القديم يفضل بسعره الأصلي
-        public double UnitPrice { get; set; }
+        public decimal UnitPrice { get; set; }
     }
 }

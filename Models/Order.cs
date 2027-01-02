@@ -5,7 +5,7 @@ namespace ECommerceAPI.Models
     public class Order
     {
         public int ID { get; set; }
-        public double TotalPrice { get; set; }
+        public decimal TotalPrice { get; set; }
 
         public OrderStatus Status { get; set; } = OrderStatus.Pending;
 

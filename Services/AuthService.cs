@@ -3,6 +3,8 @@ using ECommerceAPI.Data;
 using ECommerceAPI.DTOs;
 using ECommerceAPI.Models;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.Data.SqlClient;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using System.IdentityModel.Tokens.Jwt;
@@ -42,7 +44,16 @@ namespace ECommerceAPI.Services
             user.PasswordHash = _hasher.HashPassword(user, dto.Password);
 
             _context.Users.Add(user);
-            _context.SaveChanges();
+            try
+            {
+                _context.SaveChanges();
+            }
+            // Two requests can both pass the check above, so the unique index has the final word.
+            catch (DbUpdateException ex) when (ex.InnerException is SqlException { Number: 2601 or 2627 })
+            {
+                return false;
+            }
+
             return true;
         }
 

@@ -10,7 +10,7 @@
         public string? ShippingAddress { get; set; }
         public string PaymentMethod { get; set; }
         public bool IsPaid { get; set; }
-        public double TotalPrice { get; set; }
+        public decimal TotalPrice { get; set; }
         public List<OrderItemDto> Items { get; set; } = new List<OrderItemDto>();
     }
 }

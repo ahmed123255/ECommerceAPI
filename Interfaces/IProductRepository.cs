@@ -8,6 +8,7 @@ namespace ECommerceAPI.Interfaces
         Task<Product?> GetById(int id);
         Task Add(Product product);
         Task Update(Product product);
-        Task Delete(int id);
+        /// <returns>False when orders still refer to the product, so it was not deleted.</returns>
+        Task<bool> Delete(int id);
     }
 }
