@@ -49,13 +49,19 @@ Whether emails ignore letter case depends on the collation of the SQL Server. Th
 
 - **The migration fails halfway:** each migration runs in a transaction, so its tables are not left behind.
 - **The code points at a database built by the old migration:** do not do this. `InitialCreate` expects an empty database.
-- **A wrong connection string:** `dotnet ef dbcontext info` shows the database name before anything changes.
+- **The settings name another database:** User Secrets override `appsettings.Development.json`, and environment
+  variables override both. An old secret naming `ECommerceDB2` would send the tools and the API there. On a copy
+  with its own `Products` table, `dotnet ef database update` failed but still left an empty
+  `__EFMigrationsHistory` table behind. The README therefore replaces the secret, checks the name with
+  `dotnet ef dbcontext info`, and names the target with `--connection`.
 
 ## Not solved yet
 
+**Blocks any real deployment:** a logged-in customer can read every order and add products to other
+customers' orders. Order ownership is the next separate change.
+
 Simultaneous orders can still oversell, because `Stock >= 0` does not detect two requests saving the
-same number. Orders are still marked paid without a payment, and customers can still list all orders.
-Each has its own later step.
+same number. Orders are still marked paid without a payment. Each has its own later step.
 
 ## Verify
 
